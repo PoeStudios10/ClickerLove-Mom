@@ -1,0 +1,37 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Buildozer and Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libffi-dev libssl-dev cmake
+          pip install --upgrade pip
+          pip install buildozer cython kivy
+
+      - name: Initialize Buildozer
+        run: buildozer init
+
+      - name: Configure buildozer.spec
+        run: |
+          sed -i 's/#Requirements/requirements = python3,kivy/' buildozer.spec
+          sed -i 's/package.domain = org.test/package.domain = org.mi_app/' buildozer.spec
+
+      - name: Build with Buildozer
+        run: buildozer -v android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mi-Aplicacion-APK
+          path: bin/*.apk
