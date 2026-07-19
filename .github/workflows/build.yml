@@ -1,3 +1,4 @@
+
 name: Build APK
 on: [push, workflow_dispatch]
 
@@ -24,12 +25,9 @@ jobs:
 
       - name: Configure buildozer.spec
         run: |
-- name: Configure buildozer.spec
-        run: |
           sed -i 's/#Requirements/requirements = python3,kivy/' buildozer.spec
           sed -i 's/package.domain = org.test/package.domain = org.mi_app/' buildozer.spec
           sed -i 's/title = My Application/title = Para la mejor Mama/' buildozer.spec
-          sed -i 's/package.domain = org.test/package.domain = org.mi_app/' buildozer.spec
 
       - name: Build with Buildozer
         run: buildozer -v android debug
